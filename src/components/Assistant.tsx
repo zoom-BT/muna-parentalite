@@ -2,7 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useLangue } from "./LangueProvider";
+import { useCompte } from "./CompteProvider";
 import { IconBot, IconX, IconSend, IconAlert, IconVolume } from "./icons";
+import { creerConversation, ajouterMessages, chargerMessages } from "@/lib/historique";
 
 const TELEGRAM = "https://t.me/MunaParent_bot";
 
@@ -21,6 +23,41 @@ export function Assistant() {
   const [charge, setCharge] = useState(false);
   const filRef = useRef<HTMLDivElement>(null);
   const suivreRef = useRef(true); // faux si l'utilisateur est remonté lire
+  const { user, profil } = useCompte();
+  const convRef = useRef<string | null>(null); // conversation sauvegardée en cours
+
+  // Nouvelle session de compte → nouvelle conversation, fil vidé (appareil partagé)
+  useEffect(() => {
+    convRef.current = null;
+    setMessages([]);
+  }, [user?.id]);
+
+  // Sauvegarde de l'échange (compte connecté, historique activé). Jamais bloquant.
+  async function sauver(question: string, rep: Msg) {
+    if (!user || profil?.sauvegarde_historique === false) return;
+    try {
+      if (!convRef.current) convRef.current = await creerConversation(user.id, question);
+      if (!convRef.current) return;
+      await ajouterMessages(user.id, convRef.current, [
+        { role: "user", texte: question, sources: [], danger: false },
+        { role: "muna", texte: rep.texte, sources: rep.sources ?? [], danger: !!rep.danger },
+      ]);
+    } catch {}
+  }
+
+  // Reprise d'une conversation depuis « Mon compte »
+  useEffect(() => {
+    const h = async (e: Event) => {
+      const id = (e as CustomEvent<string>).detail;
+      const msgs = await chargerMessages(id);
+      convRef.current = id;
+      setMessages(msgs);
+      suivreRef.current = true;
+      setOuvert(true);
+    };
+    window.addEventListener("muna:ouvrir-conversation", h as EventListener);
+    return () => window.removeEventListener("muna:ouvrir-conversation", h as EventListener);
+  }, []);
 
   // Défilement en bas sans saut (A8), sauf si l'utilisateur est remonté lire.
   useEffect(() => {
@@ -42,10 +79,9 @@ export function Assistant() {
         body: JSON.stringify({ question: q, langue }),
       });
       const d = await r.json();
-      setMessages((m) => [
-        ...m,
-        { role: "muna", texte: d.reponse, sources: d.sources, danger: d.danger },
-      ]);
+      const rep: Msg = { role: "muna", texte: d.reponse, sources: d.sources, danger: d.danger };
+      setMessages((m) => [...m, rep]);
+      sauver(q, rep);
     } catch {
       setMessages((m) => [
         ...m,
@@ -104,6 +140,18 @@ export function Assistant() {
           <div className="flex items-center gap-2 bg-brand px-4 py-3 text-white">
             <IconBot className="h-5 w-5" />
             <span className="font-bold">Muna</span>
+            {messages.length > 0 && (
+              <button
+                type="button"
+                onClick={() => {
+                  convRef.current = null;
+                  setMessages([]);
+                }}
+                className="ml-2 rounded-full bg-white/20 px-3 py-1 text-xs font-semibold hover:bg-white/30"
+              >
+                + {langue === "fr" ? "Nouvelle" : "New"}
+              </button>
+            )}
             <a
               href={TELEGRAM}
               target="_blank"

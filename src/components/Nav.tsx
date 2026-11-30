@@ -4,7 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useLangue } from "./LangueProvider";
-import { IconMenu, IconX } from "./icons";
+import { IconMenu, IconX, IconUser } from "./icons";
+import { useCompte } from "./CompteProvider";
 import type { Strings } from "@/core/i18n";
 
 function liensDe(t: Strings) {
@@ -92,5 +93,27 @@ export function MenuMobile() {
         </>
       )}
     </div>
+  );
+}
+
+// Accès au compte parent (icône), visible sur mobile et ordinateur
+export function LienCompte() {
+  const { user, actif } = useCompte();
+  const path = usePathname();
+  const { langue } = useLangue();
+  const label = langue === "fr" ? "Mon compte" : "My account";
+  return (
+    <Link
+      href="/compte"
+      aria-label={label}
+      title={label}
+      aria-current={path.startsWith("/compte") ? "page" : undefined}
+      className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-soft bg-surface text-ink shadow-sm hover:bg-soft"
+    >
+      <IconUser className="h-5 w-5" />
+      {actif && user && (
+        <span className="absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full border-2 border-surface bg-feuille" aria-hidden />
+      )}
+    </Link>
   );
 }

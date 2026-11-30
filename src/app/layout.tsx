@@ -3,7 +3,8 @@ import { Bricolage_Grotesque, Figtree, Geist_Mono } from "next/font/google";
 import Link from "next/link";
 import "./globals.css";
 import { LangueProvider } from "@/components/LangueProvider";
-import { Nav, MenuMobile } from "@/components/Nav";
+import { Nav, MenuMobile, LienCompte } from "@/components/Nav";
+import { CompteProvider } from "@/components/CompteProvider";
 import { SelecteurLangue } from "@/components/SelecteurLangue";
 import { Assistant } from "@/components/Assistant";
 import { RegisterSW } from "@/components/RegisterSW";
@@ -29,6 +30,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="min-h-full flex flex-col">
         <SplashIntro />
         <LangueProvider>
+        <CompteProvider>
           <div className="ndop-band" aria-hidden />
           <header className="sticky top-0 z-30 border-b border-soft bg-cream/90 backdrop-blur">
             <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-2 px-4 py-3">
@@ -42,6 +44,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <div className="flex items-center gap-2">
                 <Nav />
                 <SelecteurLangue />
+                <LienCompte />
                 <MenuMobile />
               </div>
             </div>
@@ -53,6 +56,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </footer>
           <Assistant />
           <RegisterSW />
+        </CompteProvider>
         </LangueProvider>
       </body>
     </html>

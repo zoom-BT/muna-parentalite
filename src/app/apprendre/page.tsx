@@ -5,6 +5,7 @@ import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useLangue } from "@/components/LangueProvider";
 import { LecteurAudio } from "@/components/LecteurAudio";
+import { useCompte } from "@/components/CompteProvider";
 import { getModule, listeModules } from "@/core/programme";
 import {
   pourcentageModule,
@@ -26,18 +27,12 @@ function Contenu() {
   const lecon = module.lecons[0];
   const messages = lecon.messages[langue];
 
-  const [prog, setProg] = useState<Progression>({});
+  // Progression : appareil (invité) ou compte synchronisé (CompteProvider)
+  const { progression: prog, enregistrerProgression } = useCompte();
   const [idx, setIdx] = useState(0);
   const [rep, setRep] = useState<number | null>(null);
   const [termine, setTermine] = useState(false);
 
-  useEffect(() => {
-    try {
-      setProg(JSON.parse(localStorage.getItem("muna:progression") || "{}"));
-    } catch {
-      setProg({});
-    }
-  }, []);
   useEffect(() => {
     setIdx(0);
     setRep(null);
@@ -45,15 +40,9 @@ function Contenu() {
   }, [moduleId]);
 
   function marquerFait() {
-    setProg((p) => {
-      const faites = new Set(p[module.id]?.leconsFaites ?? []);
-      faites.add(lecon.id);
-      const maj = { ...p, [module.id]: { leconsFaites: [...faites] } };
-      try {
-        localStorage.setItem("muna:progression", JSON.stringify(maj));
-      } catch {}
-      return maj;
-    });
+    const faites = new Set(prog[module.id]?.leconsFaites ?? []);
+    faites.add(lecon.id);
+    enregistrerProgression({ ...prog, [module.id]: { leconsFaites: [...faites] } });
     setTermine(true);
   }
 
