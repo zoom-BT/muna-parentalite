@@ -1,15 +1,16 @@
 import type { Langue } from "../types";
 import { BASE_CONNAISSANCE, type Passage } from "./knowledge";
+import { normaliser } from "../securite";
 
 const STOPWORDS = new Set([
   "le", "la", "les", "un", "une", "de", "des", "du", "je", "mon", "ma", "mes",
   "est", "et", "au", "aux", "pour", "que", "qui", "quoi", "fais", "fait",
   "comment", "the", "an", "of", "my", "is", "and", "to", "for", "what", "do",
-  "how",
+  "how", "ans", "plus", "faire", "tres", "quand", "il", "elle", "son", "sa", "ses",
+  // mots présents partout : ne doivent pas suffire à choisir une source
+  "pas", "veut", "enfant", "enfants", "pikin", "child", "children", "avec", "dans",
+  "sur", "par", "mais", "tout", "tous", "bien", "peut", "dois", "doit",
 ]);
-
-const normaliser = (s: string) =>
-  s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 
 const tokens = (s: string) =>
   normaliser(s)

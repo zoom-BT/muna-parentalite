@@ -102,6 +102,24 @@ export const MODULES: Module[] = [
             "For ask helep no be weakness, na strength.",
           ],
         },
+        quiz: {
+          question: {
+            fr: "Demander de l'aide pour élever son enfant, c'est…",
+            en: "Asking for help raising your child is…",
+            pidgin: "For ask helep for train pikin na…",
+          },
+          options: {
+            fr: ["une faiblesse","une force","inutile"],
+            en: ["a weakness","a strength","useless"],
+            pidgin: ["weakness","strength","no use"],
+          },
+          bonneReponse: 1,
+          explication: {
+            fr: "Toute la famille et la communauté ont un rôle à jouer : demander de l'aide est une force.",
+            en: "The whole family and community have a role to play: asking for help is a strength.",
+            pidgin: "All the family and community get role: for ask helep na strength.",
+          },
+        },
       },
     ],
   },
@@ -145,6 +163,24 @@ export const MODULES: Module[] = [
             "For beat pikin hard di bring fear, but e no di teach yi anytin good.",
             "If you praise pikin for yi effort, e go continue try.",
           ],
+        },
+        quiz: {
+          question: {
+            fr: "Pour encourager ton enfant à continuer ses efforts, le mieux est de…",
+            en: "To encourage your child to keep trying, the best is to…",
+            pidgin: "For make pikin continue try, the best na for…",
+          },
+          options: {
+            fr: ["le punir quand il échoue","le féliciter pour ses efforts","ne rien dire"],
+            en: ["punish them when they fail","praise their effort","say nothing"],
+            pidgin: ["punish am when e fail","praise am for yi effort","no talk anything"],
+          },
+          bonneReponse: 1,
+          explication: {
+            fr: "Féliciter les efforts encourage l'enfant ; les punitions violentes font peur mais n'apprennent rien de bon.",
+            en: "Praising effort encourages the child; violent punishment brings fear but teaches nothing good.",
+            pidgin: "Praise di encourage pikin; beating di bring fear but e no teach anything good.",
+          },
         },
       },
     ],
@@ -190,6 +226,24 @@ export const MODULES: Module[] = [
             "Vaccine and regular hospital check di prevent plenty sickness.",
           ],
         },
+        quiz: {
+          question: {
+            fr: "Jusqu'à quel âge l'allaitement maternel exclusif est-il recommandé ?",
+            en: "Until what age is exclusive breastfeeding recommended?",
+            pidgin: "Till which age mama suppose give only breast milk?",
+          },
+          options: {
+            fr: ["2 mois","6 mois","2 ans"],
+            en: ["2 months","6 months","2 years"],
+            pidgin: ["2 months","6 months","2 years"],
+          },
+          bonneReponse: 1,
+          explication: {
+            fr: "L'allaitement maternel exclusif jusqu'à 6 mois protège la santé du bébé.",
+            en: "Exclusive breastfeeding until 6 months protects the baby's health.",
+            pidgin: "Only breast milk till 6 months di protect baby yi health.",
+          },
+        },
       },
     ],
   },
@@ -233,6 +287,24 @@ export const MODULES: Module[] = [
             "If papa and mama share work and money, di load go light for both of dem.",
             "If you di save small moni evri month, e go helep wen pikin get emergency.",
           ],
+        },
+        quiz: {
+          question: {
+            fr: "Qu'est-ce qui aide le plus à faire face aux urgences de l'enfant ?",
+            en: "What helps most to face a child's emergencies?",
+            pidgin: "Wetin go helep you pass when pikin get emergency?",
+          },
+          options: {
+            fr: ["Épargner un peu chaque mois","Tout dépenser tout de suite","Attendre l'urgence"],
+            en: ["Saving a little each month","Spending everything at once","Waiting for the emergency"],
+            pidgin: ["Save small every month","Spend everything now now","Wait till emergency come"],
+          },
+          bonneReponse: 0,
+          explication: {
+            fr: "Épargner un peu chaque mois et faire un petit budget évitent les mauvaises surprises.",
+            en: "Saving a little each month and keeping a small budget avoids bad surprises.",
+            pidgin: "Save small every month and make small budget, e go stop bad surprise.",
+          },
         },
       },
     ],

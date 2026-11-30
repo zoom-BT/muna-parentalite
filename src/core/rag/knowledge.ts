@@ -43,7 +43,7 @@ export const BASE_CONNAISSANCE: Passage[] = [
     },
     motsCles: [
       "colère", "colères", "colere", "coleres", "discipline", "calme", "limite",
-      "violence", "frapper", "crier", "comportement", "tantrum",
+      "violence", "frapper", "crier", "comportement", "tantrum", "tantrums", "vex",
     ],
     source: "Guide parentalité positive MINPROFF/UNICEF, Module 3",
   },
@@ -99,7 +99,7 @@ export const BASE_CONNAISSANCE: Passage[] = [
       en: "Regular routines (meals, sleep, play) give a child a sense of security. Stability helps them feel safe and confident.",
       pidgin: "Regular routine (chop, sleep, play) di give pikin security. When things dey stable, pikin di feel safe.",
     },
-    motsCles: ["routine", "habitude", "sécurité", "securite", "sommeil", "repas", "stabilité", "stabilite"],
+    motsCles: ["routine", "habitude", "sécurité", "securite", "sommeil", "dormir", "dort", "coucher", "nuit", "repas", "stabilité", "stabilite", "sleep"],
     source: "Guide parentalité positive MINPROFF/UNICEF, Module 3",
   },
   {
@@ -178,5 +178,63 @@ export const BASE_CONNAISSANCE: Passage[] = [
     },
     motsCles: ["planification", "planifier", "ressources", "priorisation", "prioriser", "besoins essentiels", "budget", "moyens", "temps"],
     source: "Guide parentalité positive MINPROFF/UNICEF, Module 5",
+  },
+  // --- Module 8 : Discipline positive (guide FR p. 86-92) ---
+  {
+    id: "p-m8-discipline-positive",
+    moduleId: "m8",
+    texte: {
+      fr: "La discipline positive est une méthode d'éducation basée sur l'encouragement et la valorisation : ni permissive, ni punitive. Une bonne discipline ne veut pas dire châtiment. Les enfants ne naissent pas avec les règles de la vie, ils ont droit à l'erreur. Être frustré quand l'enfant n'écoute pas est normal.",
+      en: "Positive discipline is a way of raising children based on encouragement and praise: neither permissive nor punitive. Good discipline does not mean punishment. Children are not born knowing the rules of life; they have the right to make mistakes. Feeling frustrated when a child does not listen is normal.",
+      pidgin: "Positive discipline na way for train pikin with encouragement and praise: no be leave am anyhow, no be punishment. Good discipline no mean say beat. Pikin no born with the rules of life, e get right for make mistake. If you vex when pikin no hear, e normal.",
+    },
+    motsCles: ["discipline positive", "discipline", "eduquer", "éduquer", "education", "éducation", "obeir", "obéir", "obeit", "obéit", "desobeit", "désobéit", "frustration", "punir", "punition", "chatiment", "châtiment"],
+    source: "Guide parentalité positive MINPROFF/UNICEF, Module 8 (p. 86-92)",
+  },
+  {
+    id: "p-m8-attention-ignorer",
+    moduleId: "m8",
+    texte: {
+      fr: "Les enfants veulent de l'attention, positive ou négative. Si on frappe l'enfant pour un mauvais comportement, on renforce ce comportement. Ignore calmement le comportement négatif (pleurs, cris pour obtenir quelque chose) et tiens bon, puis félicite l'enfant dès qu'il se calme : « Merci de t'être calmé, je suis fier de toi ».",
+      en: "Children want attention, positive or negative. Hitting a child for bad behaviour reinforces that behaviour. Calmly ignore the negative behaviour (crying, shouting to get something) and hold firm, then praise the child as soon as they calm down: “Thank you for calming down, I am proud of you”.",
+      pidgin: "Pikin want attention, good or bad. If you beat pikin for bad behaviour, you di make am do am more. Ignore the bad behaviour calm calm (cry, shout for get something) and hold strong, then praise pikin quick when e calm down: “Thank you say you calm down, I proud of you”.",
+    },
+    motsCles: ["attention", "ignorer", "ignore", "pleure", "pleurs", "crie", "cris", "caprice", "caprices", "frappe", "frapper", "taper", "beat", "comportement"],
+    source: "Guide parentalité positive MINPROFF/UNICEF, Module 8 (p. 89-91)",
+  },
+  {
+    id: "p-m8-regles",
+    moduleId: "m8",
+    texte: {
+      fr: "Mets en place quelques règles claires : assieds-toi avec la famille pour décider des règles de la maison et explique les conséquences. Si l'enfant fait quelque chose de mal, reste calme et donne une consigne claire (« Arrête de casser les choses, va puiser de l'eau »). Félicite-le s'il s'arrête, sinon applique la conséquence prévue. Ne tape pas : c'est inutile pour arrêter les mauvais comportements. Aie des attentes réalistes.",
+      en: "Set a few clear rules: sit with the family to decide the house rules and explain the consequences. If the child does something wrong, stay calm and give a clear instruction (“Stop breaking things, go fetch water”). Praise them if they stop; otherwise apply the agreed consequence. Do not hit: it does not stop bad behaviour. Keep realistic expectations.",
+      pidgin: "Put small clear rules: sit down with the family, decide the house rules and explain wetin go happen if pikin no follow. If pikin do bad, calm down and talk clear (“Stop for break things, go fetch water”). Praise am if e stop; if e no stop, do the consequence wey una agree. No beat: e no di stop bad behaviour. Make your expectation reasonable.",
+    },
+    motsCles: ["regles", "règles", "regle", "règle", "limites", "consequence", "conséquence", "consignes", "consigne", "betise", "bêtise", "betises", "bêtises", "sanction"],
+    source: "Guide parentalité positive MINPROFF/UNICEF, Module 8 (p. 92)",
+  },
+  // --- Module 7 : Communiquer avec les enfants selon leur âge (p. 82-83) ---
+  {
+    id: "p-m7-communiquer-ado",
+    moduleId: "m7",
+    texte: {
+      fr: "Avec un adolescent, garde une attitude respectueuse : évite les reproches et les mots « toujours » ou « jamais », qui le font se refermer. Montre-toi ouvert : il est normal de ne pas être d'accord sur tout ; écoute son point de vue sans juger, tout en rappelant les valeurs de la famille. Guide sans imposer, laisse-le chercher des solutions, et partage ce que tu as vécu à son âge.",
+      en: "With a teenager, stay respectful: avoid blaming and the words “always” or “never”, which make them close up. Be open: it is normal not to agree on everything; listen to their point of view without judging, while recalling the family's values. Guide without imposing, let them find solutions, and share what you lived at their age.",
+      pidgin: "With teenager, show respect: no di blame am, no di talk “always” or “never”, e go close yi mouth. Open your mind: e normal say una no agree for everything; hear yi own side without judge, but remind am the family values. Guide am, no force am, make e find solution yi sef, and tell am wetin you pass when you be yi age.",
+    },
+    motsCles: ["ado", "ados", "adolescent", "adolescente", "adolescents", "teenager", "teen", "ecoute", "écoute", "communiquer", "communication", "dispute", "repond", "répond", "reproche", "reproches"],
+    source: "Guide parentalité positive MINPROFF/UNICEF, Module 7 (p. 82-83)",
+  },
+  // --- Module 10 : Accompagner son enfant face aux défis de l'adolescence (p. 100-107) ---
+  {
+    id: "p-m10-adolescence",
+    moduleId: "m10",
+    texte: {
+      fr: "L'adolescence (10 à 19 ans) apporte des défis : puberté, santé sexuelle, réseaux sociaux, alcool et drogues, mauvaises fréquentations, violences. Fais preuve d'écoute, de patience et de dialogue ; intéresse-toi à ses amis et à ses centres d'intérêt. Passe du temps avec lui (cuisine, champ, sport, jeux), demande-lui ce qu'il attend de toi, et aide-le à construire son projet de vie.",
+      en: "Adolescence (ages 10 to 19) brings challenges: puberty, sexual health, social media, alcohol and drugs, bad company, violence. Listen, be patient and talk; take an interest in their friends and interests. Spend time together (cooking, farming, sport, games), ask what they expect from you, and help them build their life plan.",
+      pidgin: "Adolescence (10 reach 19 years) get yi own wahala: puberty, sex health, social media, mimbo and drugs, bad friends, violence. Hear am, get patience, make una talk; know yi friends and wetin e like. Spend time with am (cook, farm, sport, games), ask am wetin e want from you, and helep am build yi life plan.",
+    },
+    motsCles: ["adolescence", "adolescent", "ado", "ados", "teenager", "puberte", "puberté", "reseaux", "réseaux", "telephone", "téléphone", "drogue", "alcool", "amis", "frequentations", "fréquentations"],
+    source: "Guide parentalité positive MINPROFF/UNICEF, Module 10 (p. 100-107)",
   },
 ];

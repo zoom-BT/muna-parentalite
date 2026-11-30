@@ -19,10 +19,13 @@ export function Assistant() {
   const [messages, setMessages] = useState<Msg[]>([]);
   const [saisie, setSaisie] = useState("");
   const [charge, setCharge] = useState(false);
-  const finRef = useRef<HTMLDivElement>(null);
+  const filRef = useRef<HTMLDivElement>(null);
+  const suivreRef = useRef(true); // faux si l'utilisateur est remonté lire
 
+  // Défilement en bas sans saut (A8), sauf si l'utilisateur est remonté lire.
   useEffect(() => {
-    finRef.current?.scrollIntoView({ behavior: "smooth" });
+    const el = filRef.current;
+    if (el && suivreRef.current) el.scrollTop = el.scrollHeight;
   }, [messages, charge]);
 
   async function envoyer(question: string) {
@@ -31,6 +34,7 @@ export function Assistant() {
     setMessages((m) => [...m, { role: "user", texte: q }]);
     setSaisie("");
     setCharge(true);
+    suivreRef.current = true;
     try {
       const r = await fetch("/api/assistant", {
         method: "POST",
@@ -43,7 +47,14 @@ export function Assistant() {
         { role: "muna", texte: d.reponse, sources: d.sources, danger: d.danger },
       ]);
     } catch {
-      setMessages((m) => [...m, { role: "muna", texte: "…" }]);
+      setMessages((m) => [
+        ...m,
+        {
+          role: "muna",
+          texte:
+            "Je suis momentanément indisponible, réessaie dans quelques minutes. En cas de danger : Police 117 · Gendarmerie 113.",
+        },
+      ]);
     } finally {
       setCharge(false);
     }
@@ -103,7 +114,14 @@ export function Assistant() {
             </a>
           </div>
 
-          <div className="flex-1 space-y-3 overflow-y-auto p-4">
+          <div
+            ref={filRef}
+            onScroll={(e) => {
+              const el = e.currentTarget;
+              suivreRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
+            }}
+            className="flex-1 space-y-3 overflow-y-auto p-4"
+          >
             {messages.length === 0 && (
               <div className="space-y-3">
                 <p className="text-sm text-ink">{t.assistantIntro}</p>
@@ -159,8 +177,11 @@ export function Assistant() {
                 )}
               </div>
             ))}
-            {charge && <p className="text-sm text-muted">Muna…⏳</p>}
-            <div ref={finRef} />
+            {charge && (
+              <p className="text-sm text-muted" aria-live="polite">
+                Muna écrit sa réponse…
+              </p>
+            )}
           </div>
 
           <form

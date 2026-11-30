@@ -1,7 +1,7 @@
 import type { Langue } from "../types";
 import { rechercher } from "./retrieve";
 import type { Passage } from "./knowledge";
-import { analyserDanger, RESSOURCES_URGENCE } from "../securite";
+import { analyserDanger, REPONSES_SENSIBLES } from "../securite";
 
 export interface ResultatAssistant {
   reponse: string;
@@ -9,17 +9,37 @@ export interface ResultatAssistant {
   danger: boolean;
 }
 
+// Délai maximal accordé à l'IA avant de répondre avec le repli local.
+const DELAI_IA_MS = 12_000;
+
 export function reponseLocale(passages: Passage[], langue: Langue): string {
   if (passages.length === 0) {
     const m: Record<Langue, string> = {
-      fr: "Je ne suis pas sûr de bien comprendre. Peux-tu reformuler ? Pour une situation précise, un facilitateur Muna peut t'aider.",
-      en: "I'm not sure I understand. Could you rephrase? For a specific situation, a Muna facilitator can help.",
+      fr: "Je ne suis pas sûr de bien comprendre. Peux-tu reformuler, par exemple : « mon enfant fait des colères » ou « comment encourager mon enfant » ? Pour une situation précise, un facilitateur Muna peut t'aider.",
+      en: "I'm not sure I understand. Could you rephrase, for example: \"my child has tantrums\" or \"how to encourage my child\"? For a specific situation, a Muna facilitator can help.",
       pidgin:
-        "I no sure say I understand. You fit talk am another way? For serious matter, Muna facilitator fit help you.",
+        "I no sure say I understand. You fit talk am another way, like: \"my pikin di vex\" or \"how I go encourage my pikin\"? For serious matter, Muna facilitator fit help you.",
     };
     return m[langue];
   }
   return passages.map((p) => p.texte[langue]).join("\n\n");
+}
+
+/**
+ * Retire la mise en forme markdown (gras, titres, puces) : les bulles web,
+ * Telegram et la lecture à voix haute affichent du texte brut.
+ */
+export function nettoyerMarkdown(texte: string): string {
+  return texte
+    .replace(/\*\*(.+?)\*\*/g, "$1")
+    .replace(/__(.+?)__/g, "$1")
+    .replace(/(^|[\s(])\*(?!\s)([^*\n]+?)\*(?=[\s).,;:!?]|$)/gm, "$1$2")
+    .replace(/^#{1,6}\s+/gm, "")
+    .replace(/^\s*[-*•]\s+/gm, "• ")
+    .replace(/`([^`]+)`/g, "$1")
+    .replace(/\s{2,}\n/g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
 }
 
 const SALUT =
@@ -36,17 +56,28 @@ const BIENVENUE: Record<Langue, string> = {
     "Hello 👋 Na me Muna, your positive-parenting assistant. Ask me anything about your pikin (vex, praise, the first 1000 days…) and I go help you.",
 };
 
-const SYSTEME = (langue: Langue) =>
-  `Tu es Muna, un assistant de parentalité positive au Cameroun, bienveillant et non-jugeant. ` +
+const CONSEIL_GENERAL: Record<Langue, string> = {
+  fr: "Conseil général",
+  en: "General advice",
+  pidgin: "General advice",
+};
+
+const SYSTEME = (langue: Langue, avecContexte: boolean) =>
+  `Tu es Muna, un assistant de parentalité positive au Cameroun (programme MINPROFF/UNICEF), chaleureux, bienveillant et non-jugeant. ` +
   `Réponds en ${
     langue === "fr"
       ? "français simple"
       : langue === "en"
         ? "simple English"
         : "pidgin camerounais"
-  }, phrases courtes. ` +
-  `Réponds UNIQUEMENT à partir du CONTEXTE fourni. N'invente jamais de loi, de médicament ou de diagnostic. ` +
-  `Si le contexte ne suffit pas, dis-le et oriente vers un facilitateur.`;
+  }, en tutoyant, phrases courtes, 4 à 7 lignes maximum. ` +
+  `Commence par une phrase d'empathie, puis donne directement 2 à 4 conseils concrets numérotés (1. 2. 3.). ` +
+  `Ne commence JAMAIS par un refus ni par « je n'ai pas assez d'informations » ; ne pose pas de liste de questions au parent. ` +
+  `Texte brut uniquement : pas de markdown, pas d'astérisques, pas de titres. ` +
+  `N'invente jamais de loi, de médicament ou de diagnostic ; pour un problème de santé, oriente vers un centre de santé. ` +
+  (avecContexte
+    ? `Appuie-toi UNIQUEMENT sur le CONTEXTE fourni (extraits du guide officiel).`
+    : `Aucun extrait du guide ne correspond : commence ta réponse par « ${CONSEIL_GENERAL[langue]} : », reste dans les principes généraux de la parentalité positive (écoute, calme, encouragement, sans violence) et propose de parler à un facilitateur Muna.`);
 
 export async function genererReponse(
   question: string,
@@ -55,15 +86,24 @@ export async function genererReponse(
   if (estSalutation(question)) {
     return { reponse: BIENVENUE[langue], sources: [], danger: false };
   }
-  const danger = analyserDanger(question);
+
   const passages = rechercher(question, langue, 3);
   const sources = [...new Set(passages.map((p) => p.source))];
-  const cle = process.env.GROQ_API_KEY;
 
+  // Cas sensibles : réponse type fixe (chaleureuse d'abord, puis alternatives,
+  // puis 117 · 113 et le facilitateur). Jamais de génération libre ici.
+  const danger = analyserDanger(question);
+  if (danger) {
+    const src =
+      danger.motif === "aveu_parent"
+        ? ["Guide parentalité positive MINPROFF/UNICEF, Module 8 (p. 86-92)"]
+        : ["Guide parentalité positive MINPROFF/UNICEF, Module 2"];
+    return { reponse: REPONSES_SENSIBLES[danger.motif][langue], sources: src, danger: true };
+  }
+
+  const cle = process.env.GROQ_API_KEY;
   if (!cle) {
-    let reponse = reponseLocale(passages, langue);
-    if (danger) reponse = RESSOURCES_URGENCE[langue] + "\n\n" + reponse;
-    return { reponse, sources, danger: !!danger };
+    return { reponse: reponseLocale(passages, langue), sources, danger: false };
   }
 
   const contexte = passages
@@ -72,6 +112,7 @@ export async function genererReponse(
   try {
     const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
       method: "POST",
+      signal: AbortSignal.timeout(DELAI_IA_MS),
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${cle}`,
@@ -81,24 +122,20 @@ export async function genererReponse(
         temperature: 0.3,
         reasoning_effort: "low",
         messages: [
-          { role: "system", content: SYSTEME(langue) },
+          { role: "system", content: SYSTEME(langue, passages.length > 0) },
           {
             role: "user",
-            content: `CONTEXTE:\n${contexte || "(vide)"}\n\nQUESTION: ${question}`,
+            content: `CONTEXTE:\n${contexte || "(aucun extrait)"}\n\nQUESTION: ${question}`,
           },
         ],
       }),
     });
     if (!r.ok) throw new Error(`groq ${r.status}`);
     const data = await r.json();
-    let reponse =
-      data.choices?.[0]?.message?.content?.trim() ||
-      reponseLocale(passages, langue);
-    if (danger) reponse = RESSOURCES_URGENCE[langue] + "\n\n" + reponse;
-    return { reponse, sources, danger: !!danger };
+    const brut: string | undefined = data.choices?.[0]?.message?.content?.trim();
+    if (!brut) throw new Error("réponse vide");
+    return { reponse: nettoyerMarkdown(brut), sources, danger: false };
   } catch {
-    let reponse = reponseLocale(passages, langue);
-    if (danger) reponse = RESSOURCES_URGENCE[langue] + "\n\n" + reponse;
-    return { reponse, sources, danger: !!danger };
+    return { reponse: reponseLocale(passages, langue), sources, danger: false };
   }
 }
