@@ -32,6 +32,7 @@ export async function ajouterMessages(userId: string, conversationId: string, ms
   if (!sb) return;
   await sb.from("messages").insert(
     msgs.map((m) => ({ ...m, user_id: userId, conversation_id: conversationId })),
+    { defaultToNull: false }, // un champ absent prend la valeur par défaut, pas null
   );
   await sb
     .from("conversations")
