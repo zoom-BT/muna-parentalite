@@ -58,6 +58,9 @@ export interface Strings {
   navPodcast: string;
   podcastTitre: string;
   podcastIntro: string;
+  videosTitre: string;
+  videosIntro: string;
+  videoLire: string;
 }
 
 export const T: Record<Langue, Strings> = {
@@ -131,6 +134,10 @@ export const T: Record<Langue, Strings> = {
     podcastTitre: "Podcast Muna",
     podcastIntro:
       "Des épisodes courts à écouter, en français, anglais, pidgin et fulfulde, pour apprendre même sans savoir lire.",
+    videosTitre: "Vidéos",
+    videosIntro:
+      "Des vidéos courtes à regarder en famille. La vidéo ne se charge que si tu appuies sur Lire, pour économiser tes données.",
+    videoLire: "Lire",
   },
   en: {
     brand: "Muna",
@@ -202,6 +209,10 @@ export const T: Record<Langue, Strings> = {
     podcastTitre: "Muna Podcast",
     podcastIntro:
       "Short episodes to listen to, in French, English, Pidgin and Fulfulde, to learn even without reading.",
+    videosTitre: "Videos",
+    videosIntro:
+      "Short videos to watch as a family. The video only loads when you tap Play, to save your data.",
+    videoLire: "Play",
   },
   pidgin: {
     brand: "Muna",
@@ -273,5 +284,9 @@ export const T: Record<Langue, Strings> = {
     podcastTitre: "Muna Podcast",
     podcastIntro:
       "Short episodes wey you fit listen, for French, English, Pidgin and Fulfulde, to learn even if you no sabi read.",
+    videosTitre: "Videos",
+    videosIntro:
+      "Short videos wey you fit watch with family. Video go load only when you press Play, so your data no go finish.",
+    videoLire: "Play",
   },
 };

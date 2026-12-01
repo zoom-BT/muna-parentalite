@@ -32,6 +32,8 @@ self.addEventListener("activate", (e) => {
 self.addEventListener("fetch", (e) => {
   const req = e.request;
   if (req.method !== "GET") return; // ne pas intercepter les POST (/api/assistant)
+  // ni les autres domaines (YouTube, Supabase) : réponses opaques coûteuses en cache
+  if (new URL(req.url).origin !== self.location.origin) return;
   e.respondWith(
     fetch(req)
       .then((res) => {

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { PARENTS_SEED, type ParentSeed } from "@/data/seed-dashboard";
 import { useLangue } from "@/components/LangueProvider";
+import { BandeauPhoto } from "@/components/BandeauPhoto";
 
 const COMMUNES = ["Ngaoundéré", "Tibati", "Meiganga", "Banyo", "Tignère", "Mbé"];
 const LANGUES = ["Fulfulde", "Français", "Pidgin"];
@@ -47,10 +48,14 @@ export default function FacilitateurPage() {
 
   return (
     <div className="flex flex-col gap-8">
-      <section>
-        <h1 className="text-2xl font-extrabold text-ink">{t.facilTitre}</h1>
-        <p className="mt-1 text-muted">{t.facilIntro}</p>
-      </section>
+      <BandeauPhoto
+        src="/images/facilitateur-communaute.jpg"
+        position="right center"
+        credit="Photo : Pexels (licence libre)"
+      >
+        <h1 className="text-3xl font-extrabold">{t.facilTitre}</h1>
+        <p className="mt-2 max-w-xl text-white/85">{t.facilIntro}</p>
+      </BandeauPhoto>
 
       <section className="rounded-3xl bg-surface p-6 shadow-sm">
         <h2 className="mb-3 font-bold text-ink">{t.facilEnroler}</h2>

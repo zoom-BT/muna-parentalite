@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useLangue } from "@/components/LangueProvider";
+import { BandeauPhoto } from "@/components/BandeauPhoto";
 import { LecteurAudio } from "@/components/LecteurAudio";
 import { useCompte } from "@/components/CompteProvider";
 import { getModule, listeModules } from "@/core/programme";
@@ -73,21 +74,26 @@ function Contenu() {
         ))}
       </div>
 
-      <div>
-        <p className="text-xs font-bold uppercase text-accent">
-          Module {module.numero}
+      <BandeauPhoto
+        src="/images/apprendre-mere-bebe.jpg"
+        position="right 30%"
+        className="min-h-64"
+        credit="Photo : Pexels (licence libre)"
+      >
+        <p className="text-xs font-bold uppercase tracking-wide text-accent">
+          Module {module.numero} · {module.titre[langue]}
         </p>
-        <h1 className="text-2xl font-extrabold text-ink">{lecon.titre[langue]}</h1>
-        <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-soft">
+        <h1 className="mt-1 max-w-xl text-3xl font-extrabold">{lecon.titre[langue]}</h1>
+        <div className="mt-4 h-2 w-full max-w-md overflow-hidden rounded-full bg-white/25">
           <div
-            className="h-full bg-brand transition-all"
+            className="h-full bg-accent transition-all"
             style={{ width: `${pourcentageModule(module, prog)}%` }}
           />
         </div>
-        <p className="mt-1 text-xs text-muted">
+        <p className="mt-1 text-xs text-white/80">
           {t.progression} : {pourcentageModule(module, prog)}%
         </p>
-      </div>
+      </BandeauPhoto>
 
       {!phaseQuiz && (
         <div className="rounded-3xl bg-surface p-6 shadow-sm">

@@ -3,6 +3,7 @@
 import { STATS } from "@/data/seed-dashboard";
 import { IconMapPin } from "@/components/icons";
 import { useLangue } from "@/components/LangueProvider";
+import { BandeauPhoto } from "@/components/BandeauPhoto";
 
 function Tuile({ valeur, label }: { valeur: string; label: string }) {
   return (
@@ -17,12 +18,18 @@ export default function TableauDeBordPage() {
   const { t } = useLangue();
   return (
     <div className="flex flex-col gap-8">
-      <section>
-        <h1 className="text-2xl font-extrabold text-ink">{t.dashTitre}</h1>
-        <p className="mt-1 text-muted">
-          {t.dashPortee} <strong>{STATS.region}</strong>. {t.dashDonnees}
+      <BandeauPhoto
+        src="/images/tableau-ngaoundere.jpg"
+        position="center 85%"
+        className="min-h-56"
+        credit="Falaise de Ngaoundéré · Oncoulhamadou, CC BY-SA 4.0, Wikimedia Commons"
+      >
+        <p className="text-xs font-bold uppercase tracking-wide text-accent">{STATS.region}</p>
+        <h1 className="mt-1 text-3xl font-extrabold">{t.dashTitre}</h1>
+        <p className="mt-2 max-w-xl text-white/85">
+          {t.dashPortee} <strong className="text-white">{STATS.region}</strong>. {t.dashDonnees}
         </p>
-      </section>
+      </BandeauPhoto>
 
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Tuile valeur={STATS.parentsTouches.toLocaleString("fr-FR")} label={t.dashParents} />
