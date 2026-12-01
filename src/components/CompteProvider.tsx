@@ -10,12 +10,14 @@ import {
   fusionnerProgressions,
 } from "@/core/compte";
 import type { Progression } from "@/core/microlearning";
+import { preparerPhoto, envoyerPhoto, urlPhoto, retirerPhoto } from "@/lib/photo";
 
 export interface Profil {
   prenom: string | null;
   commune: string | null;
   langue: string;
   sauvegarde_historique: boolean;
+  photo_path?: string | null;
 }
 
 interface Ctx {
@@ -34,6 +36,9 @@ interface Ctx {
   majProfil: (p: Partial<Profil>) => Promise<void>;
   progression: Progression;
   enregistrerProgression: (p: Progression) => void;
+  photoUrl: string | null;
+  changerPhoto: (f: File) => Promise<string | null>;
+  supprimerPhoto: () => Promise<void>;
 }
 
 const CompteContext = createContext<Ctx | null>(null);
@@ -64,6 +69,7 @@ export function CompteProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [profil, setProfil] = useState<Profil | null>(null);
   const [progression, setProgression] = useState<Progression>({});
+  const [photoUrl, setPhotoUrl] = useState<string | null>(null);
   const minuterie = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Progression de l'appareil (mode invité) au démarrage
@@ -74,10 +80,11 @@ export function CompteProvider({ children }: { children: React.ReactNode }) {
     const sb = supabase();
     if (!sb) return;
     const [{ data: p }, { data: prog }] = await Promise.all([
-      sb.from("profils").select("prenom, commune, langue, sauvegarde_historique").eq("id", u.id).maybeSingle(),
+      sb.from("profils").select("*").eq("id", u.id).maybeSingle(),
       sb.from("progressions").select("donnees").eq("user_id", u.id).maybeSingle(),
     ]);
     setProfil(p ?? { prenom: null, commune: null, langue: "fr", sauvegarde_historique: true });
+    setPhotoUrl(p?.photo_path ? await urlPhoto(p.photo_path) : null);
     const fusion = fusionnerProgressions(lireLocale(), (prog?.donnees as Progression) ?? {});
     setProgression(fusion);
     ecrireLocale(fusion);
@@ -107,6 +114,7 @@ export function CompteProvider({ children }: { children: React.ReactNode }) {
     await sb?.auth.signOut();
     setUser(null);
     setProfil(null);
+    setPhotoUrl(null);
     try {
       // Appareil partagé : on n'y laisse ni progression ni historique
       if (localStorage.getItem(CLE_PARTAGE) === "1") {
@@ -185,6 +193,30 @@ export function CompteProvider({ children }: { children: React.ReactNode }) {
     await sb.from("profils").update(p).eq("id", user.id);
   };
 
+  const changerPhoto: Ctx["changerPhoto"] = async (f) => {
+    if (!user) return "Connecte-toi d'abord.";
+    try {
+      const image = await preparerPhoto(f);
+      const chemin = await envoyerPhoto(user.id, image);
+      if (profil?.photo_path && profil.photo_path !== chemin) await retirerPhoto(profil.photo_path);
+      await majProfil({ photo_path: chemin });
+      setPhotoUrl(await urlPhoto(chemin));
+      return null;
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : "";
+      return /bucket|not found/i.test(msg)
+        ? "Stockage des photos non configuré (exécuter supabase/02-photo-profil.sql)."
+        : msg || "Envoi impossible, réessaie.";
+    }
+  };
+
+  const supprimerPhoto: Ctx["supprimerPhoto"] = async () => {
+    if (!profil?.photo_path) return;
+    await retirerPhoto(profil.photo_path);
+    await majProfil({ photo_path: null });
+    setPhotoUrl(null);
+  };
+
   const enregistrerProgression = useCallback(
     (p: Progression) => {
       setProgression(p);
@@ -220,6 +252,9 @@ export function CompteProvider({ children }: { children: React.ReactNode }) {
         majProfil,
         progression,
         enregistrerProgression,
+        photoUrl,
+        changerPhoto,
+        supprimerPhoto,
       }}
     >
       {children}

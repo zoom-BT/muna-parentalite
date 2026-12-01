@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useCompte } from "@/components/CompteProvider";
 import { useLangue } from "@/components/LangueProvider";
 import { IconUser, IconTrash, IconMessage } from "@/components/icons";
@@ -34,6 +34,9 @@ const L: Record<Langue, Record<string, string>> = {
     toutSupprimer: "Supprimer tout l'historique",
     confirmer: "Supprimer définitivement tout l'historique ?",
     prive: "Visible par toi seul·e : ni le facilitateur, ni l'équipe Muna, ni le ministère ne peuvent lire tes discussions.",
+    photo: "Ajouter ou changer ma photo",
+    changer: "Photo",
+    retirer: "Retirer la photo",
     inactif: "Les comptes seront activés pendant le pilote. En attendant, Muna fonctionne sans compte : ta progression reste sur cet appareil.",
   },
   en: {
@@ -57,6 +60,9 @@ const L: Record<Langue, Record<string, string>> = {
     toutSupprimer: "Delete all history",
     confirmer: "Permanently delete all history?",
     prive: "Only you can see it: not the facilitator, not the Muna team, not the ministry.",
+    photo: "Add or change my photo",
+    changer: "Photo",
+    retirer: "Remove photo",
     inactif: "Accounts will be switched on during the pilot. Meanwhile Muna works without an account: your progress stays on this device.",
   },
   pidgin: {
@@ -80,6 +86,9 @@ const L: Record<Langue, Record<string, string>> = {
     toutSupprimer: "Delete all history",
     confirmer: "Delete all history for good?",
     prive: "Na only you fit see am: no be facilitator, no be Muna team, no be ministry.",
+    photo: "Put or change my picture",
+    changer: "Picture",
+    retirer: "Remove picture",
     inactif: "Account go start for the pilot. For now Muna di work without account: your progress dey for this phone.",
   },
 };
@@ -188,6 +197,55 @@ function Formulaire({ l }: { l: Record<string, string> }) {
   );
 }
 
+function Avatar({ l }: { l: Record<string, string> }) {
+  const { photoUrl, changerPhoto, supprimerPhoto } = useCompte();
+  const entree = useRef<HTMLInputElement>(null);
+  const [envoi, setEnvoi] = useState(false);
+  const [erreur, setErreur] = useState<string | null>(null);
+
+  async function choisir(e: React.ChangeEvent<HTMLInputElement>) {
+    const f = e.target.files?.[0];
+    e.target.value = "";
+    if (!f) return;
+    setEnvoi(true);
+    setErreur(await changerPhoto(f));
+    setEnvoi(false);
+  }
+
+  return (
+    <div className="flex flex-col items-center gap-1">
+      <button
+        type="button"
+        onClick={() => entree.current?.click()}
+        aria-label={l.photo}
+        title={l.photo}
+        className="relative h-16 w-16 overflow-hidden rounded-full bg-brand/10 text-brand ring-2 ring-accent ring-offset-2 ring-offset-surface"
+      >
+        {photoUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={photoUrl} alt="" className="h-full w-full object-cover" />
+        ) : (
+          <IconUser className="mx-auto h-8 w-8" />
+        )}
+        <span className="absolute inset-x-0 bottom-0 bg-ink/70 py-0.5 text-[10px] font-bold text-white">
+          {envoi ? "…" : l.changer}
+        </span>
+      </button>
+      <input ref={entree} type="file" accept="image/*" className="hidden" onChange={choisir} />
+      {photoUrl && !envoi && (
+        <button type="button" onClick={supprimerPhoto} className="text-[11px] font-semibold text-danger hover:underline">
+          {l.retirer}
+        </button>
+      )}
+      {erreur && (
+        <p role="alert" className="max-w-[10rem] text-center text-[11px] font-semibold text-danger">
+          {erreur}
+        </p>
+      )}
+    </div>
+  );
+}
+
 function EspaceConnecte({ l }: { l: Record<string, string> }) {
   const { user, profil, deconnexion, majProfil } = useCompte();
   const [convs, setConvs] = useState<Conversation[]>([]);
@@ -203,9 +261,7 @@ function EspaceConnecte({ l }: { l: Record<string, string> }) {
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-soft bg-surface p-5 shadow-sm">
         <div className="flex items-center gap-3">
-          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-brand/10 text-brand">
-            <IconUser className="h-6 w-6" />
-          </span>
+          <Avatar l={l} />
           <div>
             <p className="text-lg font-extrabold">
               {l.bonjour} {profil?.prenom ?? ""}

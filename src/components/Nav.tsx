@@ -98,7 +98,7 @@ export function MenuMobile() {
 
 // Accès au compte parent (icône), visible sur mobile et ordinateur
 export function LienCompte() {
-  const { user, actif } = useCompte();
+  const { user, actif, photoUrl } = useCompte();
   const path = usePathname();
   const { langue } = useLangue();
   const label = langue === "fr" ? "Mon compte" : "My account";
@@ -108,9 +108,14 @@ export function LienCompte() {
       aria-label={label}
       title={label}
       aria-current={path.startsWith("/compte") ? "page" : undefined}
-      className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-soft bg-surface text-ink shadow-sm hover:bg-soft"
+      className="relative flex h-10 w-10 items-center justify-center overflow-visible rounded-xl border border-soft bg-surface text-ink shadow-sm hover:bg-soft"
     >
-      <IconUser className="h-5 w-5" />
+      {photoUrl ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={photoUrl} alt="" className="h-full w-full rounded-xl object-cover" />
+      ) : (
+        <IconUser className="h-5 w-5" />
+      )}
       {actif && user && (
         <span className="absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full border-2 border-surface bg-feuille" aria-hidden />
       )}
